@@ -1,7 +1,16 @@
 # Simulated Market Strategies
 
-A quantitative finance simulation project built in Python, exploring how 
-different trading strategies perform across different market regimes.
+A Monte Carlo simulation exploring how momentum and mean reversion trading strategies perform across different market regimes, modelled using an autocorrelated stochastic process. 
+
+
+## Main ideas explored
+
+- Autocorrelated stochastic processes and market memory
+- How $\alpha$ controls momentum vs mean reversion behaviour
+- Strategy backtesting with transaction costs
+- Monte Carlo averaging to remove randomness from results
+- Sharpe ratio as a measure of risk-adjusted performance
+
 
 ## The Model
 
