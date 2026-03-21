@@ -36,7 +36,7 @@ changes position.
 
 ## Key Result
 
-![Sharpe vs Alpha](images/sharpe_vs_alpha.png)
+![Sharpe vs Alpha](sharpe_vs_alpha.png)
 
 The plot shows a clear crossing pattern. Momentum outperforms in trending 
 markets (α > 0), mean reversion outperforms in reverting markets (α < 0), 
