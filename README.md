@@ -1,66 +1,60 @@
 # Simulated Market Strategies
 
-A Monte Carlo simulation exploring how momentum and mean reversion trading strategies perform across different market regimes, modelled using an autocorrelated stochastic process. 
+A Python Monte Carlo study of momentum and mean-reversion trading strategies in synthetic markets with autocorrelated log returns.
 
+## Research question
 
-## Main ideas explored
+How does return autocorrelation affect the risk-adjusted performance of simple directional trading strategies after transaction costs?
 
-- Autocorrelated stochastic processes and market memory
-- How $\alpha$ controls momentum vs mean reversion behaviour
-- Strategy backtesting with transaction costs
-- Monte Carlo averaging to remove randomness from results
-- Sharpe ratio as a measure of risk-adjusted performance
+## Model
 
+The simulation uses an AR(1) process for log returns:
 
-## The Model
+$$r_t = \mu + \alpha r_{t-1} + \sigma Z_t, \qquad Z_t \sim N(0,1).$$
 
-Prices are simulated using an autocorrelated stochastic process:
+Prices evolve as $S_t=S_{t-1}e^{r_t}$. Positive autocorrelation encourages return persistence; negative autocorrelation encourages return reversal (not necessarily price-level mean reversion). At zero autocorrelation, log returns are independent under this model.
 
-$$r_t = \mu + \alpha r_{t-1} + \sigma Z_t$$
+## Strategies and methodology
 
-where $Z_t$ is standard Gaussian noise. The parameter $\alpha$ controls 
-the structure of the market:
+- **Buy and hold:** maintain long exposure.
+- **Momentum:** take a long or short position based on the sign of the previous period's simple return.
+- **Mean reversion:** take the opposite position.
+- Active strategies pay 0.1% of wealth whenever their position changes, including initial entry.
+- Each trial evaluates all three strategies on the same simulated path of 1,000 steps.
+- Compare final wealth, mean return, volatility, maximum drawdown and per-period Sharpe ratio (assuming a zero risk-free rate).
+- Run 500 trials per regime at alpha = -0.3, 0 and 0.3, plus 200 trials at each of 21 autocorrelation settings from -0.5 to 0.5.
 
-- **α > 0** — momentum market: trends tend to persist
-- **α < 0** — mean-reverting market: prices tend to reverse
-- **α = 0** — random walk: no memory between returns
+Monte Carlo averaging reduces sampling uncertainty rather than eliminating randomness.
 
-## Strategies
+## Results
 
-Three trading strategies are tested:
+![Mean Sharpe ratio versus autocorrelation](sharpe_vs_alpha.png)
 
-- **Buy and Hold** — invest at the start and never trade
-- **Momentum** — if yesterday's return was positive, go long; if negative, go short
-- **Mean Reversion** — the opposite: always bet against yesterday's direction
+The original experiment illustrates how momentum and contrarian strategies benefit from different autocorrelation regimes. Around zero autocorrelation, directional signals have little predictive information in this model, and transaction costs can erode performance.
 
-A small transaction cost of 0.1% is applied each time an active strategy 
-changes position.
+![Example strategy wealth paths](wealth_comparison.png)
 
-## Experiments
+## Running the notebook
 
-- Single market simulation with price path and return visualisation
-- Strategy wealth comparison on a single simulated market
-- Monte Carlo simulation across 500 trials per alpha value
-- Sharpe ratio swept across alpha values from -0.5 to 0.5
+Clone the repository and install dependencies in a Python environment:
 
-## Key Result
+```bash
+git clone https://github.com/YarinNegyal/simulated_market_strategies.git
+cd simulated_market_strategies
+python -m pip install -r requirements.txt
+jupyter notebook notebooks_market_simulation.ipynb
+```
 
-![Sharpe vs Alpha](sharpe_vs_alpha.png)
+Select a standard Python kernel and run the notebook from top to bottom. The original notebook contains a legacy mamba installation command; skip or remove that line if dependencies are already installed. Generated plots are saved in an images directory. Existing example plots are included in the repository.
 
-The plot shows a clear crossing pattern. Momentum outperforms in trending 
-markets (α > 0), mean reversion outperforms in reverting markets (α < 0), 
-and neither active strategy has a meaningful edge over buy and hold when 
-α = 0. This confirms that a strategy can only outperform if it correctly 
-identifies the structure of the market it is trading in.
+## Limitations
 
-## Tools
-
-- Python
-- NumPy
-- Matplotlib
-- Pandas
+- Synthetic prices are not evidence of profitability in real markets.
+- The model assumes constant parameters and Gaussian innovations; it excludes liquidity constraints, market impact and financing costs.
+- The cost model charges a fixed amount per position change rather than modelling turnover precisely.
+- Active strategies begin after the first observed return; buy and hold begins immediately.
+- The original notebook does not fix a random seed, so numerical results vary between runs.
 
 ## Author
 
-Yarin Negal — first year Mathematics student at the University of Warwick, 
-interested in quantitative finance and stochastic processes.
+Yarin Negyal — Mathematics undergraduate at the University of Warwick.
